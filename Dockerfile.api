@@ -1,0 +1,13 @@
+# Togiva Core — Railway service: api
+FROM node:22-slim AS base
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm build
+
+FROM base AS api
+EXPOSE 4000
+CMD ["pnpm", "--filter", "@togiva/api", "start"]
